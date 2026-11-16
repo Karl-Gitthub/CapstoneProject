@@ -20,4 +20,6 @@ All five presentation-demo database SHA-256 hashes matched their pre-verificatio
 
 ## Remaining acceptance work
 
-The two observed layout defects are resolved in this revision. Actual staff/adviser sign-off, a full interactive login walkthrough, a broader OS-scaling and keyboard-accessibility matrix, second-computer installation and physical printing remain pending. The earlier automation difficulty targeting an owned Print preview Close control is not a demonstrated application defect; native preview generation was verified separately here. Follow the [UAT guide](UAT.md) and [release-readiness constraints](READINESS.md).
+The navigation-caption and identifier defects were resolved in the 13 November revision. A subsequent human review found the report title bar outside the visible area; the [16 November correction and verification](VERIFICATION-2026-11-16.md) bounds reports and print previews to the monitor and adds a Close button and Escape shortcut. The complete updated suite passed 253 checks, plus 27 Release service-rehearsal checks.
+
+Actual staff/adviser sign-off, a full interactive login walkthrough, a broader OS-scaling and keyboard-accessibility matrix, second-computer installation and physical printing remain pending. The automation difficulty targeting an owned Print preview Close control is not a demonstrated application defect. Follow the [UAT guide](UAT.md) and [release-readiness constraints](READINESS.md).

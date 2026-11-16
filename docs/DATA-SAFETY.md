@@ -26,6 +26,8 @@ Setup preserves a complete existing set of five working databases and applies th
 
 The working directory must be protected through Windows permissions. Desktop authorization cannot prevent a person with direct database-file write access from changing data. Backups sit beside the working files; off-device retention and a tested operational restore process still need to be established before real shared use.
 
+The approved local completion provides `Maintain-Data.ps1` for offline inspection, guarded constraints and five-database backup/restore. Restore checks the complete manifest, hashes and demo classification and writes only to a new destination. Application leases block maintenance while current clients are open. See [local operations](LOCAL-OPERATIONS.md) for commands and the limits of checksum-based validation. Off-device retention and school-owned recovery drills remain required.
+
 ## Earlier repository revisions
 
 Fifteen legacy database files and one address-record SQL export were removed from the current tracked tree. Their local originals were preserved and are ignored. Old Git commits still contain these files. No credentials were rotated, no historical commits were rewritten, and no repository privacy setting was changed.

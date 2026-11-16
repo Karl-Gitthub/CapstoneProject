@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param([string]$DataDirectory,[string]$ApplicationPath)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'Native-Process.ps1')
 $repoRoot=Split-Path $PSScriptRoot -Parent
 if (!$DataDirectory) { $DataDirectory=Join-Path $repoRoot 'CapstoneProject\bin\x64\Debug\Data' }
 $DataDirectory=[IO.Path]::GetFullPath($DataDirectory)
@@ -32,8 +33,7 @@ if ($present.Count -eq 0) {
     $previousDataDirectory=$env:CAPSTONE_DATA_DIR
     try {
         $env:CAPSTONE_DATA_DIR=$DataDirectory
-        $migration=Start-Process -FilePath $ApplicationPath -ArgumentList '--migrate-only' -WindowStyle Hidden -PassThru -Wait
-        if ($migration.ExitCode -ne 0) { throw 'Workflow migration failed. Close database users and rerun setup. Pre-migration backups were preserved.' }
+        $null=Invoke-CapstoneProcess -ApplicationPath $ApplicationPath -Arguments @('--migrate-only')
     } finally { $env:CAPSTONE_DATA_DIR=$previousDataDirectory }
     Write-Output 'Existing working databases preserved. No sample records or accounts were added.'
 }

@@ -21,6 +21,8 @@ namespace CapstoneProject.Services
         {
             if (user == null)
                 throw new UnauthorizedAccessException("Sign in to continue.");
+            if (user.IsLocked)
+                throw new UnauthorizedAccessException("Unlock your workspace to continue. Unsaved work has been retained.");
             var rows = Database.Query(SchemaMigrator.Accounts, "SELECT ID,login_usertype,app_disabled,app_version FROM tbl_UserLogin WHERE login_user=?", user.Username).Rows;
             if (rows.Count != 1 || Convert.ToInt32(rows[0]["ID"]) != user.AccountId || Convert.ToString(rows[0]["login_usertype"]) != user.Role || (rows[0]["app_disabled"] != DBNull.Value && Convert.ToBoolean(rows[0]["app_disabled"])) || (rows[0]["app_version"] == DBNull.Value ? 0 : Convert.ToInt32(rows[0]["app_version"])) != user.Version)
                 throw new UnauthorizedAccessException("Your account access changed. Sign out and sign in again.");

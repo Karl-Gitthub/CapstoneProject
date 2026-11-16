@@ -20,6 +20,49 @@ internal static class ReportLayoutTests
     }
     public static void Run(Action<string, Action> check)
     {
+        check("oversized report fits a monitor with a negative origin", () => {
+            using (var report = new ReportViewer("Evaluation", Grades(), "Synthetic monitor fixture"))
+            {
+                report.Size = new Size(2240, 1520);
+                var area = new Rectangle(-1280, 40, 1280, 680);
+                Fit(report, area, new Rectangle(-1200, -300, 2400, 1800));
+                Require(area.Contains(report.Bounds), "Title bar or report actions extend outside the working area");
+            }
+        });
+        check("scaled report minimum cannot exceed a small working area", () => {
+            using (var report = new ReportViewer("Evaluation", Grades(), "Synthetic small-screen fixture"))
+            {
+                report.MinimumSize = new Size(1720, 1120);
+                var area = new Rectangle(0, 0, 800, 600);
+                Fit(report, area, area);
+                Require(area.Contains(report.Bounds) && report.MinimumSize.Width <= 800 && report.MinimumSize.Height <= 600, "Scaled minimum prevents fitting the report");
+            }
+        });
+        check("shown report and Close action stay inside the current working area", () => {
+            using (var report = new ReportViewer("Evaluation", Grades(), "Synthetic visible-window fixture"))
+            {
+                report.ShowInTaskbar = false;
+                report.Show(); Application.DoEvents();
+                var area = Screen.FromControl(report).WorkingArea;
+                var close = report.Controls.Find("Close report", true).OfType<Button>().Single();
+                Require(area.Contains(report.Bounds), "Shown report exceeds the monitor working area");
+                Require(close.Visible && report.ClientRectangle.Contains(report.RectangleToClient(close.RectangleToScreen(close.ClientRectangle))), "Close action is clipped");
+                close.PerformClick(); Application.DoEvents();
+                Require(!report.Visible, "Close did not dismiss the report");
+            }
+        });
+        check("Escape closes the report while preserving its owner", () => {
+            using (var owner = new Form())
+            using (var report = new ReportViewer("Evaluation", Grades(), "Synthetic Escape fixture"))
+            {
+                owner.ShowInTaskbar = false; owner.Show(); report.Show(owner); Application.DoEvents();
+                var key = typeof(Form).GetMethod("ProcessDialogKey", Private);
+                Require((bool)key.Invoke(report, new object[] { Keys.Escape }), "Escape was not handled");
+                Application.DoEvents();
+                Require(!report.Visible && owner.Visible, "Escape closed the workspace or left the report open");
+                owner.Close();
+            }
+        });
         foreach (var factor in new[] { 1, 2 })
         foreach (var caption in new[] { "Registration approvals", "Password assistance" })
         {
@@ -89,6 +132,10 @@ internal static class ReportLayoutTests
             using (var graphics = Graphics.FromImage(bitmap))
                 Require(!Page(report, graphics, new Rectangle(45, 45, 1010, 760)) && Position(report) == 0, "Empty report repeated pages");
         });
+    }
+    private static void Fit(Form window, Rectangle area, Rectangle anchor)
+    {
+        typeof(ReportViewer).GetMethod("FitToWorkingArea", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { window, area, anchor });
     }
     private static int Position(ReportViewer report) { return (int)typeof(ReportViewer).GetField("rowIndex", Private).GetValue(report); }
     private static bool Page(ReportViewer report, Graphics graphics, Rectangle bounds)

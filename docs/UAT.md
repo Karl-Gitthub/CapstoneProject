@@ -2,7 +2,13 @@
 
 Status: **Prepared for user testing. Human acceptance is pending.**
 
-On 13 November 2026, the supplementary automated rehearsal passed all **27 checks**, covering BSIT and BSBA through saved grades, evaluation, CSV generation and audit events. Both exported files were independently read back and checked. A separate negative run rejected a populated fixture with exit code 1 and preserved the account/student database hashes. The final full rehearsal exited successfully. This uses the application baseline from commit `433d6f3`; this revision adds the rehearsal harness and documentation, without changing application behavior. The 26 manual cases below remain Not run.
+Update, 17 November 2026: the final local completion passed **276 regression/delivery checks** and **29 constrained Release rehearsal checks**. The current template has **28 cases**, including SEC-01/SEC-02 for the new controls. Earlier two confirmations remain historical evidence against e227220; they are not automatically transferred to a new revision. See [completion verification](VERIFICATION-2026-11-17.md).
+
+The local completion rehearsal now also applies guarded database constraints before either academic workflow and checks integrity again afterward. These two additional checks supplement the original 27; actual latest results are recorded in the completion verification. Persistent throttling and inactivity locking introduce additional staff acceptance checks described below.
+
+Update, 16 November 2026: the complete engineering suite passed 253 checks, and the Release service rehearsal passed all 27 checks again. The local human review has two explicit confirmations from 13 November (AUTH-02 and IT-08). BA-08 was interrupted by the report window's off-screen title bar; that defect is fixed and awaits a human retest. See the [verification record](VERIFICATION-2026-11-16.md). The tracked checklist is a blank template, not the local results register.
+
+On 13 November 2026, the supplementary automated rehearsal passed all **27 checks**, covering BSIT and BSBA through saved grades, evaluation, CSV generation and audit events. Both exported files were independently read back and checked. A separate negative run rejected a populated fixture with exit code 1 and preserved the account/student database hashes. The final full rehearsal exited successfully. That original rehearsal used the application baseline from commit `433d6f3`; the harness revision added tests and documentation without changing application behavior. Its original template had 26 cases; the current 28-case template starts as Not run. Record actual user results in the local copy.
 
 Automated checks verify calculations, permissions and saved records. UAT asks the intended staff and adviser whether the workflow is correct, understandable and usable for their work. Only those users can accept it. This exercise covers the local Windows demonstration, not institutional deployment or Azure hosting.
 
@@ -53,6 +59,8 @@ Use the Windows decimal separator when entering grades. If the school disputes a
 - Coordinators: own program only; student details read-only; decisions start from their review queue; no final enrollment confirmation, report portal or grade saving.
 - Faculty: assigned class rosters and grades only; computed grades read-only; no full student personal records or other instructor's class.
 - Sign out between roles. Verify the role and username on every workspace; reopening an application must require sign-in.
+- Check the persisted five-attempt/one-minute sign-in cooldown using a disposable account, including closing/reopening the application. After expiry, valid credentials should work. Do not test this against someone's active working account.
+- Check inactivity locking with a disposable unsaved edit and an open report: records should be concealed, a wrong password should leave the session locked, and a valid unlock should retain the edit. Confirm the normal 15-minute setting after any temporary test configuration. Account access changes should require sign-out rather than unlock.
 - Test a pending grade change followed by choosing a different class. Save/print must wait until the selected class is opened. Decline the discard prompt and verify the original edits remain; accept it only with disposable edits.
 - Check the minimum window size, keyboard Tab order, readable labels, error messages and sidebar access. Test actual Windows display scaling and a second laptop separately. Print preview availability depends on the installed printer configuration; record a missing printer as blocked, not passed. Physical printing needs a separate user check.
 

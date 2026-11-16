@@ -8,19 +8,12 @@ namespace CapstoneProject
 {
     public partial class LoginForm : Form
     {
-        private DateTime retryAfter;
-        private int failures;
         public LoginForm()
         {
             InitializeComponent();
         }
         private async void btnLogin_Click(object sender, EventArgs e)
         {
-            if (DateTime.UtcNow < retryAfter)
-            {
-                status.Text = "Please wait a minute before trying again.";
-                return;
-            }
             if (string.IsNullOrWhiteSpace(txtUsername.Text) || string.IsNullOrEmpty(txtPassword.Text))
             {
                 status.Text = "Enter your username and password.";
@@ -38,15 +31,9 @@ namespace CapstoneProject
                     return;
                 if (user == null)
                 {
-                    if (++failures >= 5)
-                    {
-                        retryAfter = DateTime.UtcNow.AddMinutes(1);
-                        failures = 0;
-                    }
-                    status.Text = "Sign-in failed. Check your username and password.";
+                    status.Text = "Sign-in failed. Check your credentials, or wait one minute after repeated attempts.";
                     return;
                 }
-                failures = 0;
                 if (user.MustChangePassword)
                 {
                     using (var passwordDialog = new Presentation.PasswordDialog(user))
@@ -70,7 +57,7 @@ namespace CapstoneProject
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Trace.TraceError("Sign-in failed: {0}", ex.GetType().Name);
+                SafeDiagnostics.Error("SignIn", ex);
                 if (!IsDisposed)
                     status.Text = Database.FailureMessage;
             }

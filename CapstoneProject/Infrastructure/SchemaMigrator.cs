@@ -32,7 +32,11 @@ namespace CapstoneProject.Infrastructure
             {
                 bool prepared;
                 using (var db = Database.Open(file))
-                    prepared = HasTable(db, "app_schema") && Database.Query(db, null, "SELECT schema_version FROM app_schema WHERE schema_version=3").Rows.Count > 0;
+                {
+                    if (HasTable(db, "app_schema") && Database.Query(db, null, "SELECT schema_version FROM app_schema WHERE schema_version>4").Rows.Count > 0)
+                        throw new InvalidOperationException("This database needs a newer application version. Existing files were preserved.");
+                    prepared = HasTable(db, "app_schema") && Database.Query(db, null, "SELECT schema_version FROM app_schema WHERE schema_version=?", file == Accounts ? 4 : 3).Rows.Count > 0;
+                }
                 if (prepared)
                     continue;
                 File.Copy(Path.Combine(directory, file), Path.Combine(directory, file + ".before-workspaces-" + Guid.NewGuid().ToString("N") + ".bak"));
@@ -73,8 +77,14 @@ namespace CapstoneProject.Infrastructure
                         if (Database.Query(db, null, "SELECT lock_key FROM app_security_lock WHERE lock_key='admin'").Rows.Count == 0)
                             Database.Execute(db, null, "INSERT INTO app_security_lock(lock_key,revision) VALUES ('admin',0)");
                         Table(db, "app_recovery_requests", "request_id COUNTER PRIMARY KEY,username_text TEXT(255),email_text TEXT(255),request_state TEXT(30),review_note MEMO,created_utc DATETIME");
+                        Table(db, "app_login_attempts", "login_key TEXT(64) NOT NULL PRIMARY KEY,failed_count LONG NOT NULL,locked_until DATETIME");
+                        if (Database.Query(db, null, "SELECT lock_key FROM app_security_lock WHERE lock_key='authentication'").Rows.Count == 0)
+                            Database.Execute(db, null, "INSERT INTO app_security_lock(lock_key,revision) VALUES ('authentication',0)");
                     }
-                    Database.Execute(db, null, "INSERT INTO app_schema(schema_version) VALUES (3)");
+                    if (Database.Query(db, null, "SELECT schema_version FROM app_schema WHERE schema_version=3").Rows.Count == 0)
+                        Database.Execute(db, null, "INSERT INTO app_schema(schema_version) VALUES (3)");
+                    if (file == Accounts)
+                        Database.Execute(db, null, "INSERT INTO app_schema(schema_version) VALUES (4)");
                 }
             }
         }

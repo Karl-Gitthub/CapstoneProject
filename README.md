@@ -2,6 +2,10 @@
 
 A C# Windows Forms application for student records, enrollment and grading, maintained by [Karl-Gitthub](https://github.com/Karl-Gitthub). The root solution targets **.NET Framework 4.7.2**, with blue, white and gold workspaces for registrar, coordinator, faculty and administrator accounts. Azure integration is planned.
 
+The approved local completion work adds persistent login throttling, a configurable 15-minute inactivity lock, safe report export failures, integrity inspection, guarded constraints, five-database backup/restore and a portable runtime package. See [SDLC status](docs/SDLC-STATUS.md), [requirements and test traceability](docs/REQUIREMENTS.md), and [operation/recovery instructions](docs/LOCAL-OPERATIONS.md). Staff acceptance and a clean second-computer trial remain separate requirements.
+
+The [17 November verification](docs/VERIFICATION-2026-11-17.md) records **276 regression/delivery checks** and **29 constrained Release workflow checks** passing, with all ten existing working/presentation database hashes preserved.
+
 ## Run locally
 
 For a separate sample-data demonstration, double-click **Start Demo.cmd** or run `scripts/Start-Demo.ps1`. It opens administrator setup on the first run, then login, and keeps records under `artifacts/demo/presentation/data`. See the [demonstration walkthrough and reset instructions](docs/DEMO.md).
@@ -46,9 +50,11 @@ Tests build to a separate verification directory. They exercise production servi
 
 The suite also generates WinForms renders under `docs/screenshots` at simulated 100%, 125%, 150%, and 200% scaling. These are not a substitute for testing actual Windows display settings and keyboard workflows. See [implementation and validation notes](docs/IMPLEMENTATION.md).
 
+To build a portable local candidate, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Local.ps1`. Its own launchers run the compiled application without Visual Studio; the target still needs the .NET runtime and x64 ACE provider. Existing records and credentials are not packaged. A locally verified package does not certify a second computer.
+
 ## Current scope
 
-See [role access and workflow](docs/ROLE-ACCESS.md) for each staff role's responsibilities, and [release readiness](docs/READINESS.md) for the 249-check verification and remaining work before real school deployment. The [layout verification](docs/LAYOUT-VALIDATION.md) records navigation-caption and report-identifier fixes.
+See [role access and workflow](docs/ROLE-ACCESS.md) for each staff role's responsibilities, and [release readiness](docs/READINESS.md) for the remaining work before real school deployment. The [16 November verification](docs/VERIFICATION-2026-11-16.md) records 253 regression checks, 27 Release rehearsal checks and the report-window correction. The [layout verification](docs/LAYOUT-VALIDATION.md) also records navigation-caption and report-identifier fixes.
 
 For adviser and staff review, follow the [user acceptance test guide](docs/UAT.md) and complete its results checklist. `scripts/Test-Acceptance.ps1` runs a separate automated rehearsal of both programs using fresh disposable data; human acceptance remains a separate decision.
 

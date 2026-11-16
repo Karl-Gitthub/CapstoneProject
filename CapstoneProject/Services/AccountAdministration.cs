@@ -22,6 +22,8 @@ namespace CapstoneProject.Services
         }
         public void Request(string username, string name, string email, string department, string reason, string password)
         {
+            department = department ?? "";
+            email = email ?? "";
             username = (username ?? "").Trim();
             Username(username);
             ValidatePassword(password);
@@ -60,6 +62,8 @@ namespace CapstoneProject.Services
         }
         public void RequestRecovery(string username, string email)
         {
+            username = (username ?? "").Trim();
+            email = email ?? "";
             Username(username);
             try
             {
@@ -128,6 +132,8 @@ namespace CapstoneProject.Services
         }
         public void Review(UserSession user, int requestId, bool approve, string role, string facultyId, string note)
         {
+            facultyId = facultyId ?? "";
+            note = note ?? "";
             Admin(user);
             if (!Roles.Contains(role))
                 throw new ArgumentException("Select a supported role.");
@@ -165,6 +171,9 @@ namespace CapstoneProject.Services
         }
         public void SetAccess(UserSession user, int accountId, int version, string role, string facultyId, bool disabled)
         {
+            facultyId = facultyId ?? "";
+            if (facultyId.Length > 255)
+                throw new ArgumentException("The faculty identifier is too long.");
             Admin(user);
             if (!Roles.Contains(role))
                 throw new ArgumentException("Select a supported role.");
@@ -226,6 +235,8 @@ namespace CapstoneProject.Services
         }
         public static void Bootstrap(string username, string name, string password)
         {
+            if (string.IsNullOrWhiteSpace(name) || name.Length > 255)
+                throw new ArgumentException("Enter an administrator name of up to 255 characters.");
             Username(username);
             ValidatePassword(password);
             using (var db = Database.Open(SchemaMigrator.Accounts))

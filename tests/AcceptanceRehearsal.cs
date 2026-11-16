@@ -52,6 +52,9 @@ internal static class AcceptanceRehearsal
             Require(Database.Query(SchemaMigrator.Accounts, "SELECT ID FROM tbl_UserLogin").Rows.Count == 0 && Database.Query(SchemaMigrator.Students, "SELECT studid FROM tbl_BSITStud_Detail").Rows.Count == 0, "Fixture is not empty; existing records were preserved");
             SchemaMigrator.Ensure();
             Directory.CreateDirectory(evidence);
+            Check("INTEGRITY-01", "Guarded relationship constraints apply to the fresh rehearsal fixture", () => {
+                Require(File.Exists(Path.Combine(DatabaseIntegrity.ApplyConstraints(), "backup.json")), "Verified migration backup missing");
+            });
             AccountAdministration.Bootstrap("uat.admin", "Fictional administrator", Password);
             var admin = new AuthenticationService().SignIn("uat.admin", Password);
             var accounts = new AccountAdministration();
@@ -69,6 +72,7 @@ internal static class AcceptanceRehearsal
             });
             Rehearse("BSIT", "Miguel", "Dela Cruz", registrar, it, ba, itFaculty, baFaculty, "UAT-FAC-IT", evidence);
             Rehearse("BSBA", "Alyssa", "Reyes", registrar, ba, it, baFaculty, itFaculty, "UAT-FAC-BA", evidence);
+            Check("INTEGRITY-02", "Both completed workflows retain valid database relationships", () => Require(DatabaseIntegrity.Inspect().Rows.Count == 0, "Completed workflow has integrity findings"));
             Check("AUDIT-01", "Both programs have registration enrollment and grade audit events", () => {
                 var audit = new SchoolService(admin).Audit();
                 foreach (var program in new[] { "BSIT", "BSBA" }) {

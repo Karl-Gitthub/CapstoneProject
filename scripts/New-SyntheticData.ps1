@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param([string]$OutputDirectory, [switch]$SchemaOnly, [string]$ApplicationPath)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'Native-Process.ps1')
 $repoRoot=Split-Path $PSScriptRoot -Parent
 if (!$OutputDirectory) { $OutputDirectory=Join-Path $repoRoot ('artifacts\synthetic-seed\'+[Guid]::NewGuid().ToString('N')) }
 $OutputDirectory=[IO.Path]::GetFullPath($OutputDirectory)
@@ -83,8 +84,7 @@ if (!$SchemaOnly) {
     $previousDataDirectory=$env:CAPSTONE_DATA_DIR
     try {
         $env:CAPSTONE_DATA_DIR=$OutputDirectory
-        $migration=Start-Process -FilePath $ApplicationPath -ArgumentList '--migrate-only' -WindowStyle Hidden -PassThru -Wait
-        if ($migration.ExitCode -ne 0) { throw 'Synthetic schema migration failed; this directory is incomplete.' }
+        $null=Invoke-CapstoneProcess -ApplicationPath $ApplicationPath -Arguments @('--migrate-only')
     } finally { $env:CAPSTONE_DATA_DIR=$previousDataDirectory }
     $connection=Open-SeedDatabase 'dbStudentManagement.accdb'
     try { foreach($program in @('BSIT','BSBA')) { Invoke-SeedSql $connection "INSERT INTO app_student_state(student_id,record_version,review_state,review_note,updated_utc) VALUES (?,0,'Pending program review','Synthetic demonstration record',?)" @(('SAMPLE-'+$program+'-001'),[DateTime]::UtcNow) } } finally { $connection.Dispose() }

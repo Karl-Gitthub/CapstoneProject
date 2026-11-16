@@ -11,6 +11,7 @@ namespace CapstoneProject
         [STAThread]
         static void Main(string[] args)
         {
+            if (Maintenance(args)) return;
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             IDisposable demo;
@@ -22,7 +23,42 @@ namespace CapstoneProject
                 Environment.ExitCode = 1;
                 return;
             }
-            using (demo) Run(args);
+            using (demo)
+            {
+                try
+                {
+                    using (Array.IndexOf(args, "--preview-students") >= 0 ? null : Infrastructure.DataMaintenance.Lease(Array.IndexOf(args, "--migrate-only") >= 0)) Run(args);
+                }
+                catch (Exception ex)
+                {
+                    Infrastructure.SafeDiagnostics.Error("Startup", ex);
+                    if (Array.IndexOf(args, "--migrate-only") < 0) MessageBox.Show("The data directory is unavailable or under maintenance. Close maintenance tools and check the selected directory.", "Student Records");
+                    Environment.ExitCode = 1;
+                }
+            }
+        }
+        private static bool Maintenance(string[] args)
+        {
+            if (args.Length == 0 || Array.IndexOf(new[] { "--check-integrity", "--apply-constraints", "--backup", "--restore" }, args[0]) < 0) return false;
+            try
+            {
+                if (args[0] == "--backup" && args.Length == 2) Infrastructure.DataMaintenance.Backup(System.IO.Path.GetFullPath(args[1]));
+                else if (args[0] == "--restore" && args.Length == 3) Infrastructure.DataMaintenance.Restore(System.IO.Path.GetFullPath(args[1]), System.IO.Path.GetFullPath(args[2]));
+                else if (args[0] == "--apply-constraints" && args.Length == 1) Console.WriteLine("Verified backup: " + Infrastructure.DatabaseIntegrity.ApplyConstraints());
+                else if (args[0] == "--check-integrity" && args.Length == 1)
+                {
+                    using (Infrastructure.DataMaintenance.Lease(true))
+                    {
+                        var issues = Infrastructure.DatabaseIntegrity.Inspect();
+                        foreach (System.Data.DataRow row in issues.Rows) Console.WriteLine(row["Issue"] + ": " + row["Count"]);
+                        if (issues.Rows.Count > 0) { Environment.ExitCode = 2; return true; }
+                    }
+                }
+                else throw new ArgumentException("Invalid maintenance command arguments.");
+                Console.WriteLine("Maintenance completed successfully.");
+            }
+            catch (Exception ex) { Console.Error.WriteLine("Maintenance failed (" + ex.GetType().Name + "): " + ex.Message); Environment.ExitCode = 1; }
+            return true;
         }
         private static void Run(string[] args)
         {

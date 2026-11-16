@@ -1,6 +1,6 @@
 # Release readiness
 
-The application supports a controlled local demonstration on a Windows machine with the documented prerequisites. General institutional deployment is not signed off. The installer and Azure deployment remain separate future work.
+The application supports a controlled local demonstration on a Windows machine with the documented prerequisites. A portable runtime package and offline recovery tools are implemented; see [local operations](LOCAL-OPERATIONS.md) and [SDLC status](SDLC-STATUS.md). General institutional deployment is not signed off. A signed installer and Azure deployment remain separate future work.
 
 ## Current launch and editing safeguards
 
@@ -16,6 +16,10 @@ The application supports a controlled local demonstration on a Windows machine w
 No default account or password is supplied. Administrator creation retains the one-time transactional bootstrap checks. A direct executable launch still needs an initialized selected data directory and its runtime prerequisites; use the CMD launchers for normal setup.
 
 ## Verification
+
+The approved local completion finished on 17 November 2026 with **276 regression/delivery checks** (225 application, 43 existing script/launch, eight new delivery) and **29 constrained Release workflow checks**, all passing. Separate-process cooldown, CSV read-back and populated-fixture rejection were also verified. All ten existing working/presentation database hashes were preserved. See [completion verification](VERIFICATION-2026-11-17.md) for evidence, package location and remaining acceptance gates.
+
+On 16 November 2026, the complete regression run passed **253 checks** (210 application and 43 script/launch checks), and the Release acceptance rehearsal passed **27 checks** for both programs. The report's off-screen title bar is corrected, with a visible Close action and Escape shortcut; print preview also fits its monitor. Independent CSV read-back, populated-fixture rejection and preservation of all five presentation databases succeeded. See the [current verification record](VERIFICATION-2026-11-16.md) for evidence and acceptance limits. Two historical user confirmations are retained; the remaining manual cases and acceptance-owner sign-off are pending.
 
 On 13 November 2026, the full `scripts/Test.ps1` run completed successfully against an isolated source snapshot:
 
@@ -36,12 +40,12 @@ The separate [acceptance rehearsal](UAT.md) subsequently passed 27 service-workf
 
 ## Remaining work before real school use
 
-1. Add validated foreign keys, required fields, uniqueness and lookup indexes to the workflow tables through a backed-up/reconciled migration. Current database enforcement still permits orphan enrollment lines through direct writes.
-2. Validate report filters, physical print output, official document layouts and access-denied export handling. Wrapped print content and measured identifier widths are now covered, but official transcript/GWA templates still require approved school rules.
+1. Inspect and reconcile the actual intended deployment dataset, then explicitly apply the guarded constraints. Workflow foreign keys, required values, unique selections/account names and lookup indexes are implemented as an opt-in backed-up operation. Normal startup does not apply them. Unsupported legacy Memo keys and inconsistent records require separate review; cross-file references remain inspection checks.
+2. Validate physical print output and official document layouts. Export permission/locking failures now have executable checks, and wrapped print content/measured identifier widths remain covered. Official transcript/GWA templates require approved school rules.
 3. Resolve previously exposed credentials and separately decide on coordinated Git-history cleanup. Current tracked source excludes the old data files; old revisions still contain them.
-4. Add durable authentication controls, idle locking, deliberate privileged approvals and a secure administrator recovery process.
-5. Verify migration/restore failure handling, off-device backup retention and richer audit history. Local database owners can change files outside application checks.
+4. Establish institutional authentication policy, deliberate privileged approvals and secure lost-administrator recovery. Persistent five-attempt/one-minute throttling and configurable inactivity locking (15-minute default) are now implemented locally. They do not prevent a filesystem owner from replacing files or running another client.
+5. Establish off-device backup retention, operational recovery drills, richer audit history and tamper protection. Whole-set backup/checksum restore, active-use guards, tampered-backup rejection and bounded migration subprocesses are implemented and tested locally. DDL across files is not atomic, and disk failure/power loss have not been certified.
 6. Confirm academic lifecycle rules for amendments, withdrawals, prerequisites, grading locks/corrections and curriculum versions.
-7. Establish release automation, volume measurements and trusted central authorization before shared institutional operation. The current per-machine Access deployment is not the planned Azure API.
+7. Complete clean second-computer acceptance, signing/installer work, hosted CI provisioning, volume measurements and trusted central authorization before shared institutional operation. Local packaging and repeatable delivery tests exist; the current per-machine Access deployment is not the planned Azure API.
 
-Database migrations, report changes, credential rotation, history cleanup, installers and cloud resources were not changed by the launch-readiness update.
+The latest local completion adds account schema v4 and opt-in integrity constraints. No existing working/presentation dataset was migrated as part of testing. Credential rotation, history cleanup, publication, a signed installer and cloud resources remain outside this approval.

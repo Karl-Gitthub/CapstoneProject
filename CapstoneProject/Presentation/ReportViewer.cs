@@ -23,6 +23,8 @@ namespace CapstoneProject.Presentation
             this.context = context;
             Text = title + " · Internal report";
             Font = new Font("Segoe UI", 10);
+            AutoScaleDimensions = new SizeF(96, 96);
+            AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(1120, 760);
             MinimumSize = new Size(860, 560);
             StartPosition = FormStartPosition.CenterParent;
@@ -43,18 +45,63 @@ namespace CapstoneProject.Presentation
             grid.DataSource = this.table;
             SizeReportColumns(grid);
             shell.Controls.Add(grid, 0, 2);
-            var bar = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top, Margin = new Padding(0, 16, 0, 0) };
+            var bar = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top, Margin = new Padding(0, 16, 0, 0) };
             var csv = Theme.Button("Export CSV");
             var preview = Theme.Button("Print preview", true);
             var print = Theme.Button("Print…");
+            var close = Theme.Button("Close");
+            close.Name = "Close report";
+            close.AccessibleName = "Close report";
+            close.DialogResult = DialogResult.Cancel;
+            close.Click += (s, e) => Close();
             bar.Controls.Add(preview);
             bar.Controls.Add(print);
             bar.Controls.Add(csv);
+            bar.Controls.Add(close);
             shell.Controls.Add(bar, 0, 3);
             Controls.Add(shell);
-            csv.Click += (s, e) => { using (var dialog = new SaveFileDialog { Filter = "CSV files (*.csv)|*.csv", FileName = title.Replace(' ', '-') + ".csv" }) if (dialog.ShowDialog(this) == DialogResult.OK) { try { File.WriteAllText(dialog.FileName, Csv(this.table), new UTF8Encoding(true)); MessageBox.Show(this, "CSV exported.", "Report export"); } catch (IOException) { MessageBox.Show(this, "The file could not be written. Choose another location or close the existing file.", "Export failed"); } } };
-            preview.Click += (s, e) => { using (var document = Document()) using (var dialog = new PrintPreviewDialog { Document = document, Width = 1150, Height = 850, UseAntiAlias = true }) try { dialog.ShowDialog(this); } catch (InvalidPrinterException) { MessageBox.Show(this, "No printer is configured. You can still export CSV.", "Print preview"); } catch (InvalidOperationException ex) { MessageBox.Show(this, ex.Message, "Report layout"); } };
+            CancelButton = close;
+            shell.SizeChanged += (s, e) => {
+                var width = Math.Max(1, shell.ClientSize.Width - shell.Padding.Horizontal);
+                heading.MaximumSize = new Size(width, 0);
+                note.MaximumSize = new Size(width, 0);
+            };
+            csv.Click += (s, e) => { using (var dialog = new SaveFileDialog { Filter = "CSV files (*.csv)|*.csv", FileName = title.Replace(' ', '-') + ".csv" }) if (dialog.ShowDialog(this) == DialogResult.OK) {
+                string error;
+                MessageBox.Show(this, TryExport(dialog.FileName, this.table, out error) ? "CSV exported." : error, error == null ? "Report export" : "Export failed");
+            } };
+            preview.Click += (s, e) => { using (var document = Document()) using (var dialog = new PrintPreviewDialog { Document = document, Width = 1150, Height = 850, UseAntiAlias = true }) try {
+                dialog.Load += (sender, args) => FitToWorkingArea(dialog, Screen.FromControl(this).WorkingArea, Bounds);
+                dialog.ShowDialog(this);
+            } catch (InvalidPrinterException) { MessageBox.Show(this, "No printer is configured. You can still export CSV.", "Print preview"); } catch (InvalidOperationException ex) { MessageBox.Show(this, ex.Message, "Report layout"); } };
             print.Click += (s, e) => { using (var document = Document()) using (var dialog = new PrintDialog { Document = document, UseEXDialog = true }) if (dialog.ShowDialog(this) == DialogResult.OK) try { document.Print(); } catch (InvalidPrinterException) { MessageBox.Show(this, "The selected printer is unavailable.", "Print failed"); } catch (InvalidOperationException ex) { MessageBox.Show(this, ex.Message, "Report layout"); } };
+        }
+        public static bool TryExport(string path, DataTable records, out string error)
+        {
+            try { File.WriteAllText(path, Csv(records), new UTF8Encoding(true)); error = null; return true; }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException)
+            {
+                Infrastructure.SafeDiagnostics.Error("ReportExport", ex);
+                error = "The file could not be written. Choose a writable location or close the existing file.";
+                return false;
+            }
+        }
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            var anchor = Owner == null ? Screen.FromControl(this).WorkingArea : Owner.Bounds;
+            FitToWorkingArea(this, Screen.FromControl(Owner ?? this).WorkingArea, anchor);
+        }
+        internal static void FitToWorkingArea(Form window, Rectangle workingArea, Rectangle anchor)
+        {
+            // Scaling runs before Load. Constrain the complete window, including its title bar,
+            // to the owner's monitor; a large scaled minimum must not push Close off screen.
+            window.StartPosition = FormStartPosition.Manual;
+            window.MinimumSize = new Size(Math.Min(window.MinimumSize.Width, workingArea.Width), Math.Min(window.MinimumSize.Height, workingArea.Height));
+            var size = new Size(Math.Min(window.Width, workingArea.Width), Math.Min(window.Height, workingArea.Height));
+            int x = anchor.Left + (anchor.Width - size.Width) / 2;
+            int y = anchor.Top + (anchor.Height - size.Height) / 2;
+            window.Bounds = new Rectangle(new Point(Math.Max(workingArea.Left, Math.Min(x, workingArea.Right - size.Width)), Math.Max(workingArea.Top, Math.Min(y, workingArea.Bottom - size.Height))), size);
         }
         public static string CsvCell(string value)
         {

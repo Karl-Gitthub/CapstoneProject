@@ -23,4 +23,5 @@ if (!$UnitOnly) {
     & (Join-Path $repoRoot 'tests\DemoScripts.Tests.ps1') -ApplicationPath (Join-Path $verificationDirectory 'CapstoneProject.exe') | Tee-Object -FilePath (Join-Path $verificationDirectory 'demo-test-results.txt')
     & (Join-Path $repoRoot 'tests\DemoProfiles.Tests.ps1') -ApplicationPath (Join-Path $verificationDirectory 'CapstoneProject.exe') | Tee-Object -FilePath (Join-Path $verificationDirectory 'profile-test-results.txt')
     & (Join-Path $repoRoot 'tests\LaunchWindows.Tests.ps1') -TestRoot (Join-Path $verificationDirectory 'launch-tests') | Tee-Object -FilePath (Join-Path $verificationDirectory 'launch-test-results.txt')
+    & (Join-Path $repoRoot 'tests\LocalDelivery.Tests.ps1') -TestRoot (Join-Path $verificationDirectory 'delivery-tests') | Tee-Object -FilePath (Join-Path $verificationDirectory 'delivery-test-results.txt')
 }

@@ -14,6 +14,7 @@
     <Compile Include="GradeContextTests.cs"/>
     <Compile Include="RoleAccessTests.cs"/>
     <Compile Include="ReportLayoutTests.cs"/>
+    <Compile Include="LocalCompletionTests.cs"/>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
 </Project>

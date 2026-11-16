@@ -137,7 +137,7 @@ namespace CapstoneProject.Presentation
                 DialogResult = DialogResult.OK;
                 Close();
             }
-            catch (Exception ex) { message.ForeColor = Color.FromArgb(155, 48, 53); message.Text = ex is ArgumentException || ex is UnauthorizedAccessException || ex is DBConcurrencyException || ex is InvalidOperationException ? ex.Message : Infrastructure.Database.FailureMessage; }
+            catch (Exception ex) { Infrastructure.SafeDiagnostics.Error("FormCommit", ex); message.ForeColor = Color.FromArgb(155, 48, 53); message.Text = ex is ArgumentException || ex is UnauthorizedAccessException || ex is DBConcurrencyException || ex is InvalidOperationException ? ex.Message : Infrastructure.Database.FailureMessage; }
             finally { busy = false; if (!IsDisposed) { editorSurface.Enabled = true; commit.Enabled = true; } }
         }
         protected override void OnFormClosing(FormClosingEventArgs e)

@@ -23,6 +23,12 @@ namespace CapstoneProject.Presentation
         private int readSerial;
         private bool dirty, busy;
         private string selectedStudent = "";
+        private IdleSessionGuard idleGuard;
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) idleGuard?.Dispose();
+            base.Dispose(disposing);
+        }
         public SchoolWorkspace(UserSession user)
         {
             this.user = user;
@@ -123,7 +129,8 @@ namespace CapstoneProject.Presentation
             foreach (var name in new[] { "Workspace", "Students", "Registration approvals", "Enrollment", "Evaluation", "Reports" })
                 AddRoute(name);
             else throw new UnauthorizedAccessException("This account does not have a supported staff role.");
-            Shown += (s, e) => { if (string.IsNullOrEmpty(route)) Navigate(links.Keys.First()); };
+            Shown += (s, e) => { idleGuard = new IdleSessionGuard(this, user); if (string.IsNullOrEmpty(route)) Navigate(links.Keys.First()); };
+            FormClosed += (s, e) => idleGuard?.Dispose();
         }
         private string DisplayRole
         {
@@ -275,7 +282,7 @@ namespace CapstoneProject.Presentation
         }
         private void Error(Exception ex)
         {
-            System.Diagnostics.Trace.TraceError("Workspace operation: {0}", ex.GetType().Name);
+            SafeDiagnostics.Error("Workspace", ex);
             feedback.ForeColor = Color.FromArgb(155, 48, 53);
             feedback.Text = ex is ArgumentException || ex is UnauthorizedAccessException || ex is DBConcurrencyException || ex is InvalidOperationException ? ex.Message : Database.FailureMessage;
         }

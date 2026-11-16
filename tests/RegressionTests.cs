@@ -47,6 +47,7 @@ internal static class RegressionTests
             if (seedArgument < 0 || seedArgument + 1 >= args.Length) throw new ArgumentException("Run scripts/Test.ps1 to generate fresh synthetic test databases.");
             string seedDirectory = args[seedArgument + 1];
             if (!File.Exists(Path.Combine(seedDirectory, "synthetic-seed.json"))) throw new ArgumentException("Synthetic seed manifest is missing.");
+            LocalCompletionTests.Integration(Check, seedDirectory, repo);
             foreach(var file in new[]{"dbStudentManagement.accdb","dbUserManagement.accdb","db_GradingManagement.accdb","dbCourseManagement.accdb"}) File.Copy(Path.Combine(seedDirectory,file),Path.Combine(fixtureDirectory,file));
             Environment.SetEnvironmentVariable("CAPSTONE_DATA_DIR",fixtureDirectory);
             AppDomain.CurrentDomain.SetData("DataDirectory",fixtureDirectory);
